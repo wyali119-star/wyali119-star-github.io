@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="receipt">
+	<header class="receipt-header">
+		<h1>{{ settings.company_name }}</h1>
+		<div class="sub">{{ settings.company_phone }}{% if settings.company_phone and settings.company_address %} · {% endif %}{{ settings.company_address }}</div>
+	</header>
+	<hr>
+	<div class="receipt-meta">
+		<div><strong>N° de suivi:</strong> {{ c.tracking_number }}</div>
+		<div><strong>Date:</strong> {{ c.created_at }}</div>
+		<div><strong>Véhicule:</strong> {{ c.vehicle_number }}</div>
+		<div><strong>Destination:</strong> {{ c.destination }}</div>
+		<div><strong>Statut:</strong> {{ c.status or 'enregistré' }}</div>
+	</div>
+	<div class="receipt-people">
+		<div>
+			<strong>Expéditeur</strong><br>
+			{{ c.sender_name }} — {{ c.sender_phone }}
+		</div>
+		<div>
+			<strong>Destinataire</strong><br>
+			{{ c.recipient_name }} — {{ c.recipient_phone }}
+		</div>
+	</div>
+	<table class="receipt-table">
+		<thead>
+			<tr>
+				<th>Désignation</th>
+				<th>Montant</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>Valeur du colis</td>
+				<td>{{ '%.0f'|format(c.item_value) }}</td>
+			</tr>
+			<tr>
+				<td>Prix du transport</td>
+				<td>{{ '%.0f'|format(c.transport_price) }}</td>
+			</tr>
+			<tr class="total">
+				<td>Total</td>
+				<td>{{ '%.0f'|format(c.transport_price) }}</td>
+			</tr>
+		</tbody>
+	</table>
+	{% if settings.receipt_note %}
+		<div style="margin-top:12px;font-size:12px;color:#444;">
+			{{ settings.receipt_note }}
+		</div>
+	{% endif %}
+	<div class="no-print" style="margin-top:16px;">
+		<button onclick="window.print()">Imprimer</button>
+		<a class="btn" href="{{ url_for('index') }}">Retour</a>
+	</div>
+</section>
+{% endblock %}

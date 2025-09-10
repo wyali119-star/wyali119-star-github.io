@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+	<h2>Gestion des utilisateurs</h2>
+	<table class="table">
+		<thead>
+			<tr>
+				<th>Nom d'utilisateur</th>
+				<th>Rôle</th>
+				<th>Créé le</th>
+				<th class="no-print">Actions</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for u in users %}
+			<tr>
+				<td>{{ u.username }}</td>
+				<td>{{ u.role }}</td>
+				<td>{{ u.created_at }}</td>
+				<td class="no-print">
+					<form method="post" action="{{ url_for('admin_change_role', user_id=u.id) }}" style="display:inline-flex;gap:6px;align-items:center;">
+						<select name="role">
+							<option value="agent" {% if u.role=='agent' %}selected{% endif %}>agent</option>
+							<option value="admin" {% if u.role=='admin' %}selected{% endif %}>admin</option>
+						</select>
+						<button type="submit">Mettre à jour</button>
+					</form>
+				</td>
+			</tr>
+			{% else %}
+			<tr><td colspan="4" class="empty">Aucun utilisateur</td></tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</section>
+{% endblock %}

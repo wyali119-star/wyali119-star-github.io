@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card" style="max-width:520px;margin:40px auto;">
+	<h2>Connexion</h2>
+	<form method="post" class="grid-form">
+		<div style="grid-column:1/-1">
+			<label>Nom d'utilisateur</label>
+			<input type="text" name="username" required>
+		</div>
+		<div style="grid-column:1/-1">
+			<label>Mot de passe</label>
+			<input type="password" name="password" required>
+		</div>
+		<div class="actions">
+			<button type="submit">Se connecter</button>
+			<a class="btn" href="{{ url_for('register') }}">Créer un compte</a>
+		</div>
+	</form>
+</section>
+{% endblock %}

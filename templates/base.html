@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ settings.company_name if settings else 'CONFIANCE EN DIEU' }}</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+	<nav class="navbar no-print">
+		<div class="brand">{{ settings.company_name if settings else 'CONFIANCE EN DIEU' }}</div>
+		<ul>
+			<li><a href="{{ url_for('index') }}">Liste</a></li>
+			<li><a href="{{ url_for('new_commission') }}">Nouvelle commission</a></li>
+			<li><a href="{{ url_for('settings_page') }}">Paramètres</a></li>
+			{% if g.user and g.user.role == 'admin' %}
+				<li><a href="{{ url_for('admin_users') }}">Utilisateurs</a></li>
+			{% endif %}
+		</ul>
+		<form class="search" action="{{ url_for('search') }}" method="get">
+			<input type="text" name="tracking" placeholder="N° de suivi" required>
+			<button type="submit">Rechercher</button>
+		</form>
+		<div class="auth">
+			{% if g.user %}
+				<span class="username">{{ g.user.username }} ({{ g.user.role }})</span>
+				<a class="btn" href="{{ url_for('logout') }}">Se déconnecter</a>
+			{% else %}
+				<a class="btn" href="{{ url_for('login') }}">Se connecter</a>
+				<a class="btn" href="{{ url_for('register') }}">Inscription</a>
+			{% endif %}
+		</div>
+	</nav>
+
+	{% with messages = get_flashed_messages(with_categories=true) %}
+		{% if messages %}
+			<div class="flash-container no-print">
+				{% for category, message in messages %}
+					<div class="flash {{ category }}">{{ message }}</div>
+				{% endfor %}
+			</div>
+		{% endif %}
+	{% endwith %}
+
+	<main>
+		{% block content %}{% endblock %}
+	</main>
+</body>
+</html>

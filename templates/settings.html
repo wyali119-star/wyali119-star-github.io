@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+	<h2>Paramètres</h2>
+	<form method="post" class="grid-form">
+		<div>
+			<label>Nom de la compagnie</label>
+			<input type="text" name="company_name" value="{{ settings.company_name }}" required>
+		</div>
+		<div>
+			<label>Téléphone</label>
+			<input type="text" name="company_phone" value="{{ settings.company_phone }}">
+		</div>
+		<div>
+			<label>Adresse</label>
+			<input type="text" name="company_address" value="{{ settings.company_address }}">
+		</div>
+		<div style="grid-column:1/-1">
+			<label>Note à afficher sur le reçu</label>
+			<textarea name="receipt_note" rows="3" style="width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:6px;">{{ settings.receipt_note or '' }}</textarea>
+		</div>
+		<div style="grid-column:1/-1">
+			<label>Liste des N° de bus (séparés par des virgules)</label>
+			<textarea name="vehicles" rows="3" style="width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:6px;">{{ settings.vehicles or '' }}</textarea>
+			<div style="font-size:12px;color:#666;">Exemple: BUS-01, BUS-02, CAR-15</div>
+		</div>
+		<div class="actions">
+			<button type="submit">Enregistrer</button>
+			<a class="btn" href="{{ url_for('index') }}">Retour</a>
+		</div>
+	</form>
+</section>
+{% endblock %}

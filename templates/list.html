@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="filters no-print">
+	<form method="get" class="filters-form">
+		<div>
+			<label>Du</label>
+			<input type="date" name="start_date" value="{{ filters.start_date }}">
+		</div>
+		<div>
+			<label>Au</label>
+			<input type="date" name="end_date" value="{{ filters.end_date }}">
+		</div>
+		<div>
+			<label>N° véhicule</label>
+			{% if vehicles and vehicles|length > 0 %}
+				<select name="vehicle">
+					<option value="">(tous)</option>
+					{% for v in vehicles %}
+						<option value="{{ v }}" {% if filters.vehicle==v %}selected{% endif %}>{{ v }}</option>
+					{% endfor %}
+				</select>
+			{% else %}
+				<input type="text" name="vehicle" placeholder="Ex: BUS-12" value="{{ filters.vehicle }}">
+			{% endif %}
+		</div>
+		<div>
+			<label>N° suivi</label>
+			<input type="text" name="tracking" value="{{ filters.tracking }}">
+		</div>
+		<div>
+			<label>Statut</label>
+			<select name="status">
+				<option value="">(tous)</option>
+				{% for s in status_options %}
+					<option value="{{ s }}" {% if filters.status==s %}selected{% endif %}>{{ s }}</option>
+				{% endfor %}
+			</select>
+		</div>
+		<div>
+			<button type="submit">Filtrer</button>
+			<a class="btn" href="{{ url_for('index') }}">Réinitialiser</a>
+			<a class="btn" href="{{ url_for('export_excel', start_date=filters.start_date, end_date=filters.end_date, vehicle=filters.vehicle, tracking=filters.tracking, status=filters.status) }}">Exporter Excel</a>
+		</div>
+	</form>
+</section>
+
+<section>
+	<table class="table">
+		<thead>
+			<tr>
+				<th>Date</th>
+				<th>N° suivi</th>
+				<th>Véhicule</th>
+				<th>Expéditeur</th>
+				<th>Destinataire</th>
+				<th>Destination</th>
+				<th>Valeur</th>
+				<th>Prix</th>
+				<th>Statut</th>
+				<th>Actions</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for c in commissions %}
+			<tr>
+				<td>{{ c.created_at }}</td>
+				<td>{{ c.tracking_number }}</td>
+				<td>{{ c.vehicle_number }}</td>
+				<td>{{ c.sender_name }} ({{ c.sender_phone }})</td>
+				<td>{{ c.recipient_name }} ({{ c.recipient_phone }})</td>
+				<td>{{ c.destination }}</td>
+				<td>{{ '%.0f'|format(c.item_value) }}</td>
+				<td>{{ '%.0f'|format(c.transport_price) }}</td>
+				<td class="no-print">
+					<form method="post" action="{{ url_for('update_status', commission_id=c.id) }}">
+						<select name="status" onchange="this.form.submit()">
+							{% for s in status_options %}
+								<option value="{{ s }}" {% if (c.status or 'enregistré')==s %}selected{% endif %}>{{ s }}</option>
+							{% endfor %}
+						</select>
+					</form>
+				</td>
+				<td>
+					<a class="btn" href="{{ url_for('receipt_by_tracking', tracking_number=c.tracking_number) }}" target="_blank">Reçu</a>
+					<a class="btn" href="{{ url_for('edit_commission', commission_id=c.id) }}">Modifier</a>
+				</td>
+			</tr>
+			{% else %}
+			<tr><td colspan="10" class="empty">Aucune commission</td></tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</section>
+{% endblock %}
